@@ -1,9 +1,9 @@
 # What varies by libcurl
 
-chez-curl hands most of a transfer to libcurl, so some of what a caller meets
+chez-curl passes most of a transfer to libcurl. Some behaviour therefore
 depends on which libcurl is loaded. This page lists each such behaviour, by
-topic. Everything here was measured on these libcurls, the ones the suites
-run:
+topic. Everything on this page was measured on these libcurl versions, the
+versions that the suites run on:
 
 | Column | The libcurl |
 |---|---|
@@ -13,20 +13,23 @@ run:
 | 8.20.0 | Guix's 8.20.0, with GnuTLS |
 | 8.23.0 | curl 8.23.0 built from source with OpenSSL |
 
-A number in a cell is libcurl's code: the transfer fails with
-`&curl-transfer-error`, reason `perform-failed`, of the class
-[Errors](errors.md) gives that code. "Alike" means every libcurl answered the
-same. A cell with two answers raced: either can come.
+A number in a cell is the libcurl code. The transfer fails with
+`&curl-transfer-error`, with reason `perform-failed`, in the class that
+[Errors](errors.md) lists for that code. "Alike" means that every libcurl
+version behaved the same. A cell with two results is a race: either result
+can occur.
 
-The tables are held by the suites, by version. Each section then lists what
-was seen and no test holds by version, and where libcurls differ but
-chez-curl answers alike on every one, which no test holds by version either:
-the tests hold chez-curl's answer.
+The suites check the tables, by version. A section can then have one or
+two lists. A list marked "Observed" is what was observed, and that no test
+checks by version. A list marked "Where libcurl versions differ" is where
+libcurl versions differ but chez-curl behaves the same on every version. No
+test checks those differences by version either: the tests check the
+behaviour of chez-curl.
 
 ## Multipart
 
-A file part is read as the body goes, after the engine's last check. A file
-changed after that check:
+A file part is read while the body is sent, after the last check of the
+engine. For a file that changed after that check:
 
 | What | 7.85.0 | 8.5.0 | 8.7.1 | 8.20.0 | 8.23.0 |
 |---|---|---|---|---|---|
@@ -37,24 +40,25 @@ changed after that check:
 | removed | 26, alike | | | | |
 | swapped for a FIFO | held until a writer comes, then 200: alike | | | | |
 
-- **A resend,** on a kept connection that died or an HTTP/2 stream refused at
-  its head, sends the whole body again, alike.
-- **A connection reset** as a 4 MiB file part's request arrives is resent, or
-  fails 55, by a race, alike.
-- **The request size** of a failed multipart transfer counts the head alone on
-  7.85.0 and 8.5.0, the head and the body sent on 8.20.0 and 8.23.0, and is
-  `#f` on 8.7.1.
-- **The default part types** are alike on every libcurl: see
+- **A resend,** on a kept connection that died or on an HTTP/2 stream that
+  was refused at its head, sends the complete body again, alike.
+- **When a connection is reset** as the request of a 4 MiB file part
+  arrives, the request is resent, or fails with code 55, by a race, alike.
+- **The request size** of a failed multipart transfer counts only the head
+  on 7.85.0 and 8.5.0, counts the head and the sent body on 8.20.0 and
+  8.23.0, and is `#f` on 8.7.1.
+- **The default part types** are the same on every libcurl version: see
   [The high level](high-level.md#multipart).
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- A file part's path libcurl refuses, 26, is still sent, as an empty field on
-  8.20.0 and 8.23.0: chez-curl fails the transfer, `part-file`, on any answer
-  but 0.
-- libcurl's escaping option sends CR and LF raw in a part's name on 7.85.0,
-  8.5.0, 8.7.1 and 8.20.0: chez-curl owns it, never sets it, and refuses those
-  bytes.
+- libcurl refuses the path of a file part with code 26, and still sends the
+  part, as an empty field on 8.20.0 and 8.23.0. chez-curl fails the transfer
+  with reason `part-file` on any result except 0.
+- The escaping option of libcurl sends CR and LF raw in the name of a part
+  on 7.85.0, 8.5.0, 8.7.1 and 8.20.0. chez-curl owns the option, never sets
+  it, and refuses those bytes.
 
 ## Redirects and retries
 
@@ -68,12 +72,14 @@ Where libcurls differ, and chez-curl answers alike; no test holds these by versi
 | a proxy that closes a `CONNECT`, a `post` outside the policy's methods | tried once: the size counts the `CONNECT` | 3 times | once | 3 | 3 |
 | the same, a `get` in the methods | 3 times, alike | | | | |
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
 - A `Location` of `#` and a fragment drops the last segment and the query on
-  7.85.0, 8.5.0 and 8.7.1: the high level sets the fragment itself.
-- 7.85.0 follows inside one transfer without bound, a 417 or a stale Digest
-  challenge for ever: chez-curl pins the bound at 30 on every libcurl.
+  7.85.0, 8.5.0 and 8.7.1. The high level sets the fragment itself.
+- 7.85.0 follows inside one transfer without a bound: a 417 or a stale
+  Digest challenge can repeat forever. chez-curl pins the bound at 30 on
+  every libcurl version.
 
 ## Auth
 
@@ -86,10 +92,11 @@ Where libcurls differ, and chez-curl answers alike; no test holds these by versi
 | a URL `:p@`, `u@` or `u:@` beside credentials | refused, alike | | | | |
 | a 1 MiB Basic password or Bearer token | 27, nothing sent | 27 | 100 | 100 | 100 |
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- Credentials both `""`: 8.23.0 sends no header. chez-curl refuses them,
-  `credentials-empty`.
+- Credentials that are both `""`: 8.23.0 sends no header. chez-curl refuses
+  them with reason `credentials-empty`.
 
 ## Proxies
 
@@ -103,32 +110,36 @@ Where libcurls differ, and chez-curl answers alike; no test holds these by versi
 | credentials in a proxy URL, two HTTP/2 streams live | the engine stops multiplexing, for good | as 7.85.0 | never multiplexes | nothing changes | as 8.20.0 |
 | `https_proxy` set, beside a live tunnel opened with credentials | its own `CONNECT`, refused 407: 56 | as 7.85.0 | 56 | its own `CONNECT`, refused 407: 7 | as 8.20.0 |
 
-`curl-transfer-error-connect-code` holds the proxy's status on every libcurl.
+`curl-transfer-error-connect-code` returns the status from the proxy on
+every libcurl version.
 
-Seen, and no test holds it by version:
+Observed, and no test checks it by version:
 
-- A proxy variable whose user or password decodes to a control byte sends
-  the transfer around the proxy, direct, on 7.85.0 and 8.5.0; 8.20.0 and
-  8.23.0 fail it, 3.
+- A proxy variable whose user or password decodes to a control byte makes
+  the transfer skip the proxy and connect directly, on 7.85.0 and 8.5.0.
+  8.20.0 and 8.23.0 fail the transfer with code 3.
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- A proxy URL with no port: libcurl tries 1080, and 8.23.0 80. chez-curl
-  gives it its scheme's.
-- `socks5://` parses on 8.23.0 alone: chez-curl refuses every scheme but
-  `http` and `https`, `proxy-scheme`.
-- An empty `@` sent `:` on 8.5.0 and 8.20.0, and nothing on 8.23.0: chez-curl
-  refuses it there when you submit, `credentials-empty`. 7.85.0 reports no
-  user for it, so it is taken there, as the table says.
-- A user that decodes to a control byte went direct on 7.85.0 and 8.5.0:
-  chez-curl refuses it on every libcurl when you submit, `credentials-bytes`.
-- 7.85.0 let a request ride a tunnel another user's credentials opened
-  (CVE-2026-3784): before 8.19.0 chez-curl shares no tunnel.
+- A proxy URL with no port: libcurl tries 1080, and 8.23.0 tries 80.
+  chez-curl sets the default port of the scheme.
+- `socks5://` parses only on 8.23.0. chez-curl refuses every scheme except
+  `http` and `https`, with reason `proxy-scheme`.
+- An empty `@` sent `:` on 8.5.0 and 8.20.0, and nothing on 8.23.0.
+  chez-curl refuses it on every version except 7.85.0, when you submit, with
+  reason `credentials-empty`. 7.85.0 reports no user for an empty `@`, so
+  chez-curl accepts it on 7.85.0, as the table shows.
+- A user that decodes to a control byte connected directly on 7.85.0 and
+  8.5.0. chez-curl refuses such a user on every libcurl version when you
+  submit, with reason `credentials-bytes`.
+- 7.85.0 let a request use a tunnel that the credentials of another user
+  opened (CVE-2026-3784). Before 8.19.0, chez-curl shares no tunnel.
 
 ## Cookies
 
-A read-out line marked "refused by a load" is one `curl-cookie-jar-load!`
-refuses, `cookie-line`.
+A line of a read that is marked "refused by a load" is a line that
+`curl-cookie-jar-load!` refuses with reason `cookie-line`.
 
 | What a server sets | 7.85.0 | 8.5.0 | 8.7.1 | 8.20.0 | 8.23.0 |
 |---|---|---|---|---|---|
@@ -146,18 +157,21 @@ refuses, `cookie-line`.
 | `Max-Age=-1` | kept, a session cookie, sent | listed with expiry 1, not sent | as 8.5.0 | dropped | dropped |
 | deleted by `Max-Age=0` | listed, expiry 1, until the next request | as 7.85.0 | as 7.85.0 | gone at once | as 8.20.0 |
 
-What `Domain=localhost` does turns on the public suffix list a libcurl is
-built with: 8.5.0 and 8.20.0 have one, the others do not.
+The effect of `Domain=localhost` depends on the public suffix list that a
+libcurl is built with. 8.5.0 and 8.20.0 have a list, and the other versions
+do not.
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
 - A loaded line with a control byte, empty fields, a relative path, or a
-  prefix in another case is stored, merged, kept or dropped by version: the
-  load refuses each.
-- A loaded cookie past the `Cookie` line's 8,190 bytes left the head open on
-  every libcurl: the load caps a name and value at 4,096 bytes.
-- A share holding HSTS carried an entry to the next transfer on 8.5.0 and
-  later: a jar shares cookies alone.
+  prefix in another case is stored, merged, kept or dropped, depending on
+  the version. The load refuses each such line.
+- A loaded cookie longer than the 8,190 bytes of the `Cookie` line left the
+  head open on every libcurl version. The load caps a name and value at
+  4,096 bytes.
+- A share that contained HSTS carried an entry to the next transfer on 8.5.0
+  and later. A jar shares only cookies.
 
 ## The HTTP version
 
@@ -168,11 +182,12 @@ Where libcurls differ, and chez-curl answers alike; no test holds these by versi
 | a request started once a live one's head is in | reuses its connection | reuses | opens its own | reuses | reuses |
 | two transfers at once to one HTTP/2 origin | share a connection | share | each its own | share | share |
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- Prior knowledge over `https://`: 8.20.0 and 8.23.0 offer HTTP/2 alone, and
-  an HTTP/1.1 server fails it, 35. chez-curl refuses it everywhere,
-  `prior-knowledge-over-https`.
+- Prior knowledge over `https://`: 8.20.0 and 8.23.0 offer only HTTP/2, and
+  an HTTP/1.1 server fails the transfer with code 35. chez-curl refuses it
+  on every version, with reason `prior-knowledge-over-https`.
 
 ## Streams
 
@@ -182,9 +197,9 @@ At the high level:
 |---|---|---|---|---|---|
 | a final HTTP/2 303, unfollowed, once 64 KiB of a 4 MiB body went | the 303 and its body | as 7.85.0 | as 7.85.0 | never ends: the call's bound, 28, `&http-timeout` | as 8.20.0 |
 
-At the low level, an answer that comes while a streamed body is still being
-put. "At once" ends the transfer as the answer comes; "at your put" ends it
-only at your next put or end:
+At the low level, for a response that arrives while a streamed body is still
+being put. "At once" ends the transfer when the response arrives. "At your
+put" ends the transfer only at your next put or end:
 
 | The answer | 7.85.0 | 8.5.0 | 8.7.1 | 8.20.0 | 8.23.0 |
 |---|---|---|---|---|---|
@@ -195,30 +210,34 @@ only at your next put or end:
 | HTTP/2 413 | at your put, 413 | at your put, 413 | at your put, 413 | at once, 413 | at once, 413 |
 | HTTP/2 200 | at your put, then the timeout, 28 | at once, 200, cut | at your put, 200, or 55 | at your put, 200, or 55 | at your put, 200 |
 
-Where it ends at your put, libcurl still asks for the rest of the body: a
-producer is fed it.
+Where the transfer ends at your put, libcurl still asks for the remaining
+body, and a producer is still called for it.
 
-Seen, and no test holds it by version:
+Observed, and no test checks it by version:
 
-- 8.5.0 over HTTP/2 can read nothing from a transfer paused for sending until
-  the body resumes, rarely. A head wait then answers `#f` at its bound. Put or end the body first, or bound the wait and then put.
-- 7.85.0: an early HTTP/2 200 while a whole bytevector body is still owed
-  never ends.
-- At the low level, an HTTP/2 3xx that comes before a body is sent whole
-  never ends on 8.20.0 and 8.23.0, as the high level's row above.
+- 8.5.0 over HTTP/2 can, rarely, read nothing from a transfer that is paused
+  for sending, until the body resumes. A head wait then returns `#f` at its
+  bound. Put or end the body first, or bound the wait and then put.
+- On 7.85.0, an early HTTP/2 200 never ends the transfer while a body that
+  was passed complete, as one bytevector, is still being sent.
+- At the low level, an HTTP/2 3xx that arrives before a body is completely
+  sent never ends on 8.20.0 and 8.23.0, as in the row for the high level
+  above.
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- 7.85.0 and 8.5.0 lose a refusal of a piece made while a paused transfer
-  resumes, and 8.7.1 hands a refused piece again: the reason chez-curl
-  recorded wins on every libcurl.
-- Ubuntu's 8.5.0 spins the CPU while a transfer is paused, and 7.85.0 during a
-  paused HTTP/2 upload: the engine paces its poll.
-- On 8.7.1 one HTTP/2 stream's failure fails its neighbours, and a paused one
-  fills libcurl's 64 MiB cap: on 8.7.0 and 8.7.1 the engine does not
-  multiplex.
-- An `Expect: 100-continue` anywhere in the value counts on 7.85.0 and 8.5.0,
-  as a list element alone on 8.20.0 and 8.23.0: a stream refuses either.
+- 7.85.0 and 8.5.0 lose the refusal of a piece that is made while a paused
+  transfer resumes, and 8.7.1 passes a refused piece again. The reason that
+  chez-curl recorded is the result on every libcurl version.
+- The Ubuntu 8.5.0 spins the CPU while a transfer is paused, and 7.85.0
+  spins during a paused HTTP/2 upload. The engine paces its poll.
+- On 8.7.1, the failure of one HTTP/2 stream fails the other streams on its
+  connection, and a paused stream fills the 64 MiB cap of libcurl. On 8.7.0
+  and 8.7.1 the engine does not multiplex.
+- An `Expect: 100-continue` anywhere in the value counts on 7.85.0 and
+  8.5.0, and only as a list element on 8.20.0 and 8.23.0. A stream refuses
+  both forms.
 
 ## Engines and groups
 
@@ -227,27 +246,28 @@ Where libcurls differ, and chez-curl answers alike; no test holds these by versi
 | a request right after 8 pooled connections the server closed unannounced | 200 | 200 | 200 | 200 | 55: "Connection died, tried 5 times before giving up" |
 | a name lookup that stalls: a cancel, a transfer beside it, a 500 ms timeout | each waits for the lookup | prompt | not measured | prompt | prompt |
 
-libcurl before 7.87.0 cannot leave a stalled lookup's thread behind, so there
-a cancel, a timeout or a stop during one waits for it, up to the resolver's
-own timeout.
+libcurl before 7.87.0 cannot abandon the thread of a stalled lookup. On
+those versions, a cancel, a timeout or a stop during a stalled lookup waits
+for the lookup, up to the timeout of the resolver.
 
-Seen, and no test holds it by version:
+Observed, and no test checks it by version:
 
-- On 7.85.0 a stalled lookup holds a group's wait for its calls, as it holds
-  the engine's cancel, up to glibc's resolver timeout.
+- On 7.85.0 a stalled lookup delays the wait of a group for its calls, as it
+  delays the cancel of the engine, up to the resolver timeout of glibc.
 - On 8.20.0 each stopped engine leaves two resolver threads running for about
   2 s.
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- Guix's 8.20.0 reads back a wake-up made before its perform, then waits up
-  to 1 s: the engine looks at its queue first.
+- The Guix 8.20.0 reads back a wake-up that was made before its perform, and
+  then waits up to 1 s. The engine checks its queue first.
 
 ## Errors
 
-The cap on response headers, and libcurl's own limits that can come first.
-"hl" is reason `header-limit`, class `&curl-too-large`, with the code beside
-it:
+The cap on response headers, and the limits of libcurl itself that can be
+reached first. "hl" is reason `header-limit`, class `&curl-too-large`,
+together with the code shown next to it:
 
 | The response | 7.85.0 | 8.5.0 | 8.7.1 | 8.20.0 | 8.23.0 |
 |---|---|---|---|---|---|
@@ -264,7 +284,7 @@ it:
 | a trailer line of 5,000 bytes, HTTP/2 | 200, the trailers among the headers | 200 | 200 | 200 | 200 |
 | 6,000 HTTP/2 trailers | hl 23 | hl 0 | hl 23 | hl 23 | 56 |
 
-Other answers:
+Other results:
 
 | What | 7.85.0 | 8.5.0 | 8.7.1 | 8.20.0 | 8.23.0 |
 |---|---|---|---|---|---|
@@ -275,24 +295,25 @@ Other answers:
 
 ## Responses and requests
 
-Seen, and no test holds it by version:
+Observed, and no test checks it by version:
 
-- On a reused connection 8.20.0 reported the name-lookup, connect and
-  TLS-handshake timings as 0, and 7.85.0 a small connect time.
-- 8.5.0 hands a response header's empty value over as a lone CR, in
-  `curl-response-headers` too.
-- Reading many headers costs about n² before 8.23.0. The cap's 1,000 lines
-  bounds it.
-- A request URL past about 131,000 chars waited until its timeout on 8.5.0;
-  7.85.0, 8.20.0 and 8.23.0 sent ones of about a million.
+- On a reused connection, 8.20.0 reported the name-lookup, connect and
+  TLS-handshake timings as 0, and 7.85.0 reported a small connect time.
+- 8.5.0 returns the empty value of a response header as a single CR, also in
+  `curl-response-headers`.
+- Reading many headers costs about n² before 8.23.0. The cap of 1,000 lines
+  bounds this cost.
+- A request URL longer than about 131,000 characters waited until its
+  timeout on 8.5.0. 7.85.0, 8.20.0 and 8.23.0 sent URLs of about a million
+  characters.
 
 ## URLs
 
-A refusal is `&curl-url-error`, its code and reason the URL API's: 3
-`malformed-input`, 4 `bad-port-number`, 5 `unsupported-scheme`, 20
+A refusal raises `&curl-url-error`. Its code and reason are those of the URL
+API: 3 `malformed-input`, 4 `bad-port-number`, 5 `unsupported-scheme`, 20
 `bad-fragment`, 21 `bad-hostname`, 22 `bad-ipv6`, 25 `bad-path`, 26
-`bad-query`, 28 `bad-slashes`. These are a direct call's answers; the high
-level's redirects answer alike everywhere.
+`bad-query`, 28 `bad-slashes`. These are the results of a direct call. The
+redirects of the high level behave the same on every version.
 
 | What | 7.85.0 | 8.5.0 | 8.7.1 | 8.20.0 | 8.23.0 |
 |---|---|---|---|---|---|
@@ -311,19 +332,22 @@ level's redirects answer alike everywhere.
 | `curl-url-part` of `http://u:@h.example/`: `url`, `password` | `http://u@h.example/`, `#f` | `http://u:@h.example/`, `""` | as 8.5.0 | as 8.5.0 | as 8.5.0 |
 | `curl-url-part` `query` of `http://h.example/p?` | `""` | `""` | `""` | `#f` | `#f` |
 
-Seen, and no test holds it by version:
+Observed, and no test checks it by version:
 
-- `curl-url-part` `host` of `[FE80::1%25ETH0]` keeps its case on 7.85.0 and
-  8.5.0 alone; an empty zone, or `%25` or `%30` inside one, vary on 8.23.0.
-- `curl-url-resolve` of a string holding 0x01 or 0x7F is refused on 7.85.0
-  and 8.5.0. Bytes are encoded first, alike.
-- `curl-url-resolve` of `#` and a fragment holding `%XX`: 8.20.0 and 8.23.0
-  give lower-case hex.
+- `curl-url-part` `host` of `[FE80::1%25ETH0]` keeps its case only on 7.85.0
+  and 8.5.0. An empty zone, or `%25` or `%30` inside a zone, varies on
+  8.23.0.
+- `curl-url-resolve` of a string that contains 0x01 or 0x7F is refused on
+  7.85.0 and 8.5.0. Bytes are encoded first, alike.
+- `curl-url-resolve` of `#` and a fragment that contains `%XX`: 8.20.0 and
+  8.23.0 return lower-case hex.
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- Setting one part moves its `%XX` case, to lower on 7.85.0, 8.5.0 and 8.20.0,
-  and to upper on 8.23.0: `curl-url-append-query`'s part goes out as written.
+- Setting one part changes the case of its `%XX`: to lower case on 7.85.0,
+  8.5.0 and 8.20.0, and to upper case on 8.23.0. The part of
+  `curl-url-append-query` is sent as written.
 
 ## TLS and finding libcurl
 
@@ -335,18 +359,20 @@ Where libcurls differ, and chez-curl answers alike; no test holds these by versi
 | a libcurl without multipart support | a multipart body refused at submit, `multipart-unsupported`; every other request runs |
 | a libcurl without the header API | refused at the load, `missing-api` |
 
-Seen, and no test holds it by version:
+Observed, and no test checks it by version:
 
-- On a libcurl built without HTTPS-proxy support an `https://` proxy is
-  refused, `https-proxy-unsupported`. Every libcurl measured has it; Apple's
-  8.7.1 reports it only after its init, which is when chez-curl reads it.
+- On a libcurl built without HTTPS-proxy support, an `https://` proxy is
+  refused with reason `https-proxy-unsupported`. Every measured libcurl has
+  the support. The Apple 8.7.1 reports it only after its init, which is when
+  chez-curl reads it.
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- Ubuntu's libcurl trusts its own CA directory beside a CA file: the transfer
-  clears it, so a `ca-file` is the only anchor.
-- GnuTLS reads a `pkcs11:` path as a token: refused on every TLS library,
-  `pkcs11-url`.
+- The Ubuntu libcurl trusts its own CA directory together with a CA file.
+  The transfer clears the directory, so a `ca-file` is the only anchor.
+- GnuTLS reads a `pkcs11:` path as a token. Such a path is refused on every
+  TLS library, with reason `pkcs11-url`.
 
 ## The hatch
 
@@ -357,7 +383,9 @@ Where libcurls differ, and chez-curl answers alike; no test holds these by versi
 | `SSLCERT_BLOB` at bytes that are no certificate | 58 | OpenSSL: 58; GnuTLS: 200, ignored | 58 | 200, ignored | 58 |
 | an owned option this libcurl does not know, `QUICK_EXIT` or `HAPROXY_CLIENT_IP` | `unknown-option` | `owned-option` | `owned-option` | `owned-option` | `owned-option` |
 
-Where libcurls differ, and chez-curl answers alike; no test holds these by version:
+Where libcurl versions differ, and chez-curl behaves the same on every
+version. No test checks these differences by version:
 
-- `RESUME_FROM` beside a body reads stdin on 7.85.0, and `UPLOAD` or `POST`
-  after a multipart body reads stdin: chez-curl owns all three.
+- `RESUME_FROM` together with a body reads stdin on 7.85.0, and `UPLOAD` or
+  `POST` after a multipart body reads stdin. chez-curl owns all three
+  options.
