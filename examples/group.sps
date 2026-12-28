@@ -17,8 +17,8 @@
 
 (call-with-http-session 'timeout-ms 10000
   (lambda (session)
-    ;; http-parallel: a list of calls, at most two at once; the responses
-    ;; come back in the list's order, whichever ends first.
+    ;; http-parallel: a list of calls, at most two at the same time. The
+    ;; responses return in the order of the list, whichever call ends first.
     (write (map http-response-status
                 (http-parallel session
                                (list (list 'get (url "/status/200"))
@@ -26,8 +26,8 @@
                                      (list 'get (url "/status/404")))
                                'limit 2)))
     (newline)
-    ;; A group: go starts a call and hands back its pending at once;
-    ;; http-await gives its response.
+    ;; A group: go starts a call and returns its pending immediately.
+    ;; http-await returns the response of the pending.
     (call-with-request-group session
       (lambda (go)
         (let* ((a (go 'get (url "/status/202")))
