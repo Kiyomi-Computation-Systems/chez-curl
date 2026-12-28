@@ -52,7 +52,7 @@
               (newline)))
           (lines (utf8->string (curl-response-body (fetch "/echo")))))
 
-;; A load takes lines in the form a read-out gives them.
+;; A load accepts lines in the form in which a read returns them.
 (curl-cookie-jar-load! jar '("127.0.0.1\tFALSE\t/\tFALSE\t0\tsize\tlarge"))
 (for-each (lambda (line) (write line) (newline))
           (list-sort string<? (curl-cookie-jar-cookies jar)))
