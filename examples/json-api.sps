@@ -22,9 +22,9 @@
 (define (show x) (write x) (newline))
 
 ;; media-type : String -> String
-;; A Content-Type's type and subtype: its text before any ;, which begins
-;; its parameters, such as charset, with no space or tab at either end, and
-;; A to Z as a to z.
+;; The type and subtype of a Content-Type: the text before any ;, which begins
+;; the parameters, such as charset, with no space or tab at either end, and
+;; with A to Z as a to z.
 (define (media-type value)
   (define (before-semicolon cs)
     (if (or (null? cs) (char=? (car cs) #\;)) '() (cons (car cs) (before-semicolon (cdr cs)))))
@@ -35,8 +35,8 @@
         (reverse (drop-blanks (reverse (drop-blanks (before-semicolon (string->list value)))))))))
 
 ;; json-answer : Response Integer -> Any
-;; The response's body, decoded from its bytes, once its status is STATUS
-;; and its Content-Type's media type application/json; else an error.
+;; The body of the response, decoded from its bytes, when the status is STATUS
+;; and the media type of the Content-Type is application/json. Otherwise an error.
 (define (json-answer response status)
   (let ((type (http-response-header response "Content-Type")))
     (unless (and (= (http-response-status response) status)
@@ -44,23 +44,23 @@
       (error 'json-answer "not the JSON answer expected" (http-response-status response) type))
     (bytevector->json (http-response-body response))))
 
-;; Every call of this session sends its Accept.
+;; Every call of this session sends the Accept of the session.
 (call-with-http-session 'headers '(("Accept" . "application/json")) 'timeout-ms 10000
   (lambda (session)
     (define url (string-append base "/json"))
-    ;; A GET: the API answers what it got.
+    ;; A GET: the API returns what it received.
     (let ((got (json-answer (http-get session url) 200)))
       (show (list (json-ref got "method") (json-ref got "accept"))))
-    ;; A POST adds its Content-Type, and sends JSON's bytes.
+    ;; A POST adds its Content-Type, and sends the bytes of the JSON.
     (let ((got (json-answer
                 (http-post session url
                            'headers '(("Content-Type" . "application/json"))
                            'body (json->bytevector '(("name" . "Ada") ("langs" . #("Scheme" "C")))))
                 201)))
       (show (list (json-ref got "bytes") (json-ref got "json" "name") (json-ref got "json" "langs" 1))))
-    ;; A call's header replaces the session's of its name: this API says 406.
+    ;; A header on a call replaces the same session header: the API returns 406.
     (let ((got (json-answer (http-get session url 'headers '(("Accept" . "text/html"))) 406)))
       (show (list (json-ref got "error") (json-ref got "accept"))))
-    ;; A body that is no JSON raises &json-error, its reason and byte offset.
+    ;; A body that is not JSON raises &json-error, with a reason and a byte offset.
     (show (guard (e ((json-error? e) (list (json-error-reason e) (json-error-offset e))))
             (bytevector->json (http-response-body (http-get session (string-append base "/status/200"))))))))
