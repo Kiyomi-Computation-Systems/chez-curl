@@ -19,8 +19,10 @@ options. The high level accepts no hatch options.
 
 - **The hatch is unsupported.** There is no promise that the hatch stays the
   same. A hatch option is set last, after every option that chez-curl sets.
-  A hatch option can therefore change behaviour that chez-curl tests.
-- **A name is the libcurl name of the option,** without `CURLOPT_`, in any letter case.
+  A hatch option can therefore change behaviour that chez-curl tested
+  without it, and chez-curl does not test the result.
+- **A name is the libcurl name of the option,** without `CURLOPT_`, in any
+  letter case.
 - **A value is plain data,** of the type of the option: an exact integer for
   a long option, an enumerated option or an `off_t` option; a string; a list
   of strings; or a bytevector for a blob option, which libcurl copies. A
