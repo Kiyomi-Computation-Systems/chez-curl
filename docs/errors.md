@@ -1,28 +1,31 @@
 # Errors
 
-**A status is data.** A 404 or a 503 is an answer: the call returns it. A call
-raises when it was refused before it was sent; when its transfer failed; when
-an answer came past what you allowed, a body past `body-limit` or headers past
-the cap; and when it met a redirect it will not follow.
+**A status is data.** A 404 or a 503 is a response: the call returns it. A
+call raises when the call was refused before it was sent; when its transfer
+failed; when a response passed a limit that you allowed, which is a body
+past `body-limit` or headers past the cap; and when the call met a redirect
+that it will not follow.
 
-The examples on this page call the test server: start it first, with
-`node tests/origin.mjs`, and give an example the address after `"http":` in
-the line it prints, not `raw`'s or `h2c`'s ([The examples](README.md#the-examples)).
+The examples on this page call the test server. Start the test server first,
+with `node tests/origin.mjs`. Pass each example the address after `"http":`
+in the line that the test server prints, not the address of `raw` or of
+`h2c` ([The examples](README.md#the-examples)).
 
 ```scheme example=examples/errors.sps
-    ;; A 404 is an answer, not an error.
+    ;; A 404 is a response, not an error.
     (show (http-response-status (http-get session (url "/status/404"))))
-    ;; The call's timeout-ms passed: &http-timeout, with (curl)'s &curl-timeout.
+    ;; The timeout-ms of the call passed: &http-timeout, with &curl-timeout
+    ;; from (curl).
     (show (guard (e ((http-timeout? e)
                      (list 'timeout (http-timeout-timeout-ms e) (curl-timeout? e))))
             (http-get session (url "/pattern/10?delay=2000") 'timeout-ms 200)))
-    ;; A body past body-limit: &curl-too-large. This one's Content-Length
-    ;; says so before any byte comes, so libcurl refuses it, perform-failed.
+    ;; A body past body-limit: &curl-too-large. Here the Content-Length shows
+    ;; that before any byte arrives, so libcurl refuses it: perform-failed.
     (show (guard (e ((curl-too-large? e)
                      (list 'too-large (curl-transfer-error-reason e))))
             (http-get session (url "/pattern/100000") 'body-limit 1000)))
     ;; A request refused before anything is sent: &curl-request-error,
-    ;; naming the field and the reason, never a secret.
+    ;; which reports the field and the reason, never a secret.
     (show (guard (e ((curl-request-error? e)
                      (list (curl-request-error-field e) (curl-request-error-reason e))))
             (curl-request-check
@@ -39,8 +42,8 @@ the line it prints, not `raw`'s or `h2c`'s ([The examples](README.md#the-example
 
 ## The types
 
-Every chez-curl condition type but `&http-exchange` is a `&curl-error`, under
-R6RS's `&error`:
+Every chez-curl condition type except `&http-exchange` is a `&curl-error`,
+under the R6RS `&error`:
 
 ```text
 &curl-error
@@ -57,71 +60,78 @@ R6RS's `&error`:
     &http-request-error  &http-redirect-error  &http-timeout  &http-group-error
 ```
 
-Each has a predicate, `curl-timeout?` and the like, and accessors for its
-fields. Each type with reasons exports their list: `curl-request-error-reasons`
-and the rest. A wrong argument is an assertion violation, as R6RS has it.
+Each type has a predicate, such as `curl-timeout?`, and accessors for its
+fields. Each type with reasons exports the list of its reasons, such as
+`curl-request-error-reasons`. A wrong argument raises an assertion
+violation, as in R6RS.
 
-**What a call raises carries `&http-exchange`:** the method and URL as you
-gave them, the history, and `http-exchange-transfers`, how many transfers it
-made. A low-level condition passes through a call so compounded, so catch
-`(curl)`'s types by importing `(curl)` too.
+**A condition that a call raises carries `&http-exchange`:** the method and
+URL as you passed them, the history, and `http-exchange-transfers`, the
+number of transfers that the call made. A low-level condition passes through
+a call compounded in this way. To catch the types of `(curl)`, import
+`(curl)` too.
 
-## Handling one
+## Handling a condition
 
-- **Read the reason, a symbol.** It is chez-curl's, and alike on every
-  libcurl, but for two: a refused URL's reason is libcurl's code's name, which
-  moves with the version ([What varies](libcurl-versions.md#urls)), and the
-  hatch names an owned option this libcurl does not know `unknown-option` on
-  7.85.0 ([What varies](libcurl-versions.md#the-hatch)). A failed transfer's
-  code is libcurl's, and moves with the version, and its class moves with the
-  code: a refused `CONNECT` fails 56, `&curl-send-receive-error`, on 7.85.0,
-  8.5.0 and 8.7.1, and 7, `&curl-connect-error`, on 8.20.0 and 8.23.0; prior
-  knowledge to an HTTP/1.1 server is a send-receive or a protocol failure, by
-  version and by race. So to catch a failed transfer, catch
+- **Read the reason, a symbol.** chez-curl defines the reason, and the
+  reason is the same on every libcurl version, with two exceptions. The
+  reason of a refused URL is the name of the libcurl code, which changes
+  with the version ([What varies](libcurl-versions.md#urls)). On 7.85.0, the
+  hatch reports an owned option that this libcurl does not know as
+  `unknown-option` ([What varies](libcurl-versions.md#the-hatch)).
+- **Never match only a code, a class or a message.** The code of a failed
+  transfer is the libcurl code, and changes with the version. The class
+  changes with the code. A refused `CONNECT` fails with code 56,
+  `&curl-send-receive-error`, on 7.85.0, 8.5.0 and 8.7.1, and with code 7,
+  `&curl-connect-error`, on 8.20.0 and 8.23.0. Prior knowledge to an
+  HTTP/1.1 server is a send-receive failure or a protocol failure, by
+  version and by race. To catch a failed transfer, catch
   `&curl-transfer-error`, then read its reason, and its connect code for a
-  proxy. Never match a code, a class or a message alone.
-- **Every refusal names a field, a kind or an index, never your secret.** A
-  string where a key, a request or a response belongs is named by its kind,
-  `(kind string)`; a refused URL by its field, `url`; a header's value by its
-  header's name; a credential by its scheme and part. `curl-url-error-input`
-  still holds the URL.
+  proxy.
+- **Every refusal reports a field, a kind or an index, and never your
+  secret.** A string in the place of a key, a request or a response is
+  reported by its kind, `(kind string)`. A refused URL is reported by its
+  field, `url`. The value of a header is reported by the name of the header.
+  A credential is reported by its scheme and part. `curl-url-error-input`
+  still returns the URL.
 - **A `guard` around `curl-token-await`** also catches what your own Ctrl-C
-  handler raises while it waits. To tell the two apart, wait with
-  `curl-token-wait`, outside any guard, then read `curl-token-outcome`.
+  handler raises during the wait. To distinguish the two, wait with
+  `curl-token-wait`, outside any guard, and then read `curl-token-outcome`.
 
 ## A failed transfer
 
-`&curl-transfer-error` holds a reason, libcurl's code, `-strerror` and
-`-error-buffer`, libcurl's text, and two numbers:
+`&curl-transfer-error` has a reason, the libcurl code, `-strerror` and
+`-error-buffer`, which are the text from libcurl, and two numbers:
 
-- **`curl-transfer-error-request-size`:** the bytes of request sent, 0 when
-  none was, which is what a retry policy reads. `#f` when it is unknown: a
-  transfer cancelled or stopped, and any transfer on libcurl 8.7.0 and 8.7.1,
-  the Mac's, whose count is broken. For a multipart body it counts
-  differently by version ([What varies](libcurl-versions.md#multipart)).
-- **`curl-transfer-error-connect-code`:** the status a proxy refused the
-  transfer's `CONNECT` with, or `#f`.
+- **`curl-transfer-error-request-size`:** the bytes of the request that were
+  sent, 0 when no byte was sent. A retry policy reads this number. The value
+  is `#f` when the number is unknown: for a transfer that was cancelled or
+  stopped, and for any transfer on libcurl 8.7.0 and 8.7.1, the Apple
+  libcurl, whose count is broken. For a multipart body, the count differs by
+  version ([What varies](libcurl-versions.md#multipart)).
+- **`curl-transfer-error-connect-code`:** the status with which a proxy
+  refused the `CONNECT` of the transfer, or `#f`.
 
 | Reason | What |
 |---|---|
-| `perform-failed` | libcurl ended the transfer with a code: its class, below, by the code |
-| `body-limit` | the body passed `body-limit`, as it arrived |
-| `header-limit` | the response headers passed the cap: 1,000 lines or 102,400 bytes over the whole transfer |
-| `callback-raised` | something raised inside chez-curl's callback; `-recorded` holds it |
-| `setopt-failed` | libcurl refused an option's value; `-option` names it |
+| `perform-failed` | libcurl ended the transfer with a code; the code decides the class (below) |
+| `body-limit` | the body passed `body-limit` while it arrived |
+| `header-limit` | the response headers passed the cap: 1,000 lines or 102,400 bytes over the complete transfer |
+| `callback-raised` | something raised inside a callback of chez-curl; `-recorded` contains what was raised |
+| `setopt-failed` | libcurl refused the value of an option; `-option` reports the option |
 | `unknown-option` | the loaded libcurl does not know an option |
 | `no-handle` | libcurl made no handle |
-| `cancelled` | you cancelled it |
-| `stopped` | its engine stopped |
+| `cancelled` | you cancelled the transfer |
+| `stopped` | the engine of the transfer stopped |
 | `pause-failed` | libcurl failed to resume a paused stream |
-| `body-length-mismatch` | a streamed body ended short of `body-length`, or a piece went past it |
+| `body-length-mismatch` | a streamed body ended before `body-length`, or a piece went past `body-length` |
 | `body-not-replayable` | libcurl wanted to send a streamed body again |
-| `part-file` | a file part was no regular file as the engine started the transfer, did not open, or libcurl refused it |
+| `part-file` | a file part was not a regular file when the engine started the transfer, did not open, or was refused by libcurl |
 | `mime-failed` | libcurl failed to make the multipart body |
 
-**The classes,** for `perform-failed`, by libcurl's code; a code none names
-raises the base type. A class is the kind of failure libcurl's code names, so
-it moves when the code does:
+**The classes,** for `perform-failed`, follow the libcurl code. A code that
+no class lists raises the base type. A class is the kind of failure that the
+libcurl code means, so the class changes when the code changes:
 
 | Class | Codes |
 |---|---|
@@ -132,16 +142,18 @@ it moves when the code does:
 | `&curl-protocol-error` | 1, 8, 16, 61, 92, 95 |
 | `&curl-too-large` | 63, 100, and the reasons `body-limit` and `header-limit` |
 
-**A body too large** is `&curl-too-large` either way. When the response's
-`Content-Length` already passes `body-limit`, libcurl refuses it before any
-byte arrives: code 63, reason `perform-failed`. When the length is not known,
-the body is refused as it arrives, reason `body-limit`.
+**A body that is too large** raises `&curl-too-large` in both cases. When
+the `Content-Length` of the response already passes `body-limit`, libcurl
+refuses the body before any byte arrives: code 63, reason `perform-failed`.
+When the length is not known, the body is refused while it arrives, with
+reason `body-limit`.
 
-**The header cap** is `&curl-too-large`, reason `header-limit`, whatever
-libcurl's code beside it. A call raises it, `call-with-response-port` before
-your procedure is called; and a stream whose cap falls in the head never
-publishes the head, its port raising it instead. Some heads meet one of libcurl's own limits first,
-and fail with its code instead, by version
+**The header cap** raises `&curl-too-large` with reason `header-limit`,
+whatever libcurl code comes with it. A call raises this condition.
+`call-with-response-port` raises it before your procedure is called. A
+stream whose cap is passed inside the head never publishes the head, and the
+port of the stream raises the condition. Some heads reach a limit of libcurl
+itself first, and then fail with the libcurl code, depending on the version
 ([What varies](libcurl-versions.md#errors)).
 
 ## The other types
@@ -149,23 +161,24 @@ and fail with its code instead, by version
 | Type | Reasons |
 |---|---|
 | `&curl-library-unavailable` | `invalid-override`, `not-found`, `load-failed`, `below-floor`, `no-ssl`, `missing-api` ([TLS and the environment](tls-and-environment.md)) |
-| `&curl-url-error` | libcurl's own, by its code's name, `malformed-input`, `bad-port-number`, `unsupported-scheme`, `bad-hostname` and the rest, `#f` for a code newer than the floor's; and chez-curl's: `scheme-not-http`, `embedded-nul`, `not-utf-8`, `query-not-kept` |
+| `&curl-url-error` | the libcurl reasons, each the name of a libcurl code: `malformed-input`, `bad-port-number`, `unsupported-scheme`, `bad-hostname` and others, and `#f` for a code newer than the codes of the floor version; and the chez-curl reasons: `scheme-not-http`, `embedded-nul`, `not-utf-8`, `query-not-kept` |
 | `&curl-engine-error` | `stopped`; `failed`, with the condition that broke the engine in `curl-engine-error-condition` |
-| `&curl-wrong-thread` | none: `-who` names the operation, `-expected` and `-actual` the threads |
+| `&curl-wrong-thread` | none: `-who` reports the operation, and `-expected` and `-actual` report the threads |
 | `&http-redirect-error` | `too-many-redirects`, `bad-location`, `insecure-redirect`, `body-not-replayable` ([Redirects](redirects-and-retries.md)) |
 | `&http-timeout` | none: `http-timeout-timeout-ms` is the bound that passed |
 | `&http-group-error` | `wrong-thread`, `closed`, `cancelled` ([Groups](groups.md)) |
 
-**`&http-request-error`,** a key or value the high level checks:
-`unknown-key`, `repeated-key`, `missing-value`, `body-and-form`,
+**`&http-request-error`** is for a key or a value that the high level
+checks: `unknown-key`, `repeated-key`, `missing-value`, `body-and-form`,
 `multipart-beside-body`, `body-not-allowed`, `not-a-body`,
 `not-name-value-pairs`, `not-a-redirect-count`, `not-a-boolean`,
 `not-a-retry-policy`, `not-an-attempt-count`, `not-a-backoff`,
 `not-a-status-list`, `not-a-method-list`, `not-a-limit`, `stream-in-group`
-and `body-length-mismatch`. Each names the field and the value refused.
+and `body-length-mismatch`. Each condition reports the field and the refused
+value.
 
-**`&curl-request-error`,** a request's field refused, as you make it, check
-it or submit it. Each topic's page says when:
+**`&curl-request-error`** is for a refused field of a request, when you make
+the request, check it or submit it. The page of each topic describes when:
 
 | Reasons | Page |
 |---|---|
@@ -179,10 +192,16 @@ it or submit it. Each topic's page says when:
 | `pkcs11-url`, `environment-override`, `keychain-fallback` | [TLS and the environment](tls-and-environment.md) |
 | `owned-option`, `unsupported-type`, `unknown-option`, `repeated-option` | [The hatch](hatch.md) |
 
-**A header** is a `(NAME . VALUE)` pair of Latin-1 strings. Refused: a NUL,
-`embedded-nul`; a CR or LF, `line-break`; a char above U+00FF, `not-latin-1`;
-a name that is empty or no HTTP token, `not-a-token`; a value that starts or
-ends with a space, a tab, VT or FF, `surrounding-whitespace`; a `User-Agent` header
-beside `user-agent`, or a second `Host`, `duplicates-field`; and a
-`Content-Length` or `Transfer-Encoding`, which libcurl writes,
-`framing-header`.
+**A header** is a `(NAME . VALUE)` pair of Latin-1 strings. These are
+refused:
+
+- a NUL, with reason `embedded-nul`;
+- a CR or LF, with reason `line-break`;
+- a character above U+00FF, with reason `not-latin-1`;
+- a name that is empty or is not an HTTP token, with reason `not-a-token`;
+- a value that starts or ends with a space, a tab, VT or FF, with reason
+  `surrounding-whitespace`;
+- a `User-Agent` header together with `user-agent`, or a second `Host`, with
+  reason `duplicates-field`;
+- a `Content-Length` or `Transfer-Encoding`, which libcurl writes, with
+  reason `framing-header`.

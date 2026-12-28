@@ -33,16 +33,17 @@
 (call-with-http-session 'timeout-ms 10000
                         'retry (make-http-retry 'attempts 3 'backoff-ms 10 'statuses '(503))
   (lambda (session)
-    ;; A redirect is followed; the 302 joins the response's history.
+    ;; A redirect is followed. The 302 joins the history of the response.
     (let ((response (http-get session (string-append base "/redirect/302?to=/status/200"))))
       (show (http-response-status response) " "
             (map http-response-status (http-response-history response))))
-    ;; The server answers this URL 503 twice, then 200.
+    ;; The server responds to this URL with 503 twice, then with 200.
     (let ((url (string-append base "/parts?key=" (unseen-key session "example-retry-")
                               "&fail=2")))
-      ;; A call's retry #f overrides the session's policy: the 503 is answered.
+      ;; retry #f on a call overrides the policy of the session, so the call
+      ;; returns the 503.
       (show (http-response-status (http-get session url 'retry #f)))
-      ;; With the policy, the second 503 is retried, and the 200 after it is
-      ;; answered. A retried response joins no history.
+      ;; With the policy, the second 503 is retried, and the call returns the
+      ;; 200 that follows. A retried response joins no history.
       (let ((response (http-get session url)))
         (show (http-response-status response) " " (http-response-history response))))))

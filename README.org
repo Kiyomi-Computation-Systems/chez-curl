@@ -9,37 +9,39 @@ An HTTP Client for Chez Scheme built on [[https://curl.se/libcurl/][libcurl]].
 #+end_quote
 
 chez-curl is an HTTP client for Chez Scheme. It binds
-[[https://curl.se/libcurl/][libcurl]] through Chez's foreign interface, and checks what you hand it
-before any of it reaches C.
+[[https://curl.se/libcurl/][libcurl]] through the foreign interface of Chez. It checks what you pass before any of it reaches C.
 
-It has two levels:
+chez-curl has two levels:
 
-- *=(http-client)=, the high level:* a session, and a call per request,
-  =http-get=, =http-post= and the rest. It follows redirects by its own rules,
-  retries by a policy you give it, keeps cookies, sends forms and multipart
-  bodies, and streams both ways.
-- *=(curl)=, the low level:* a request is data, an engine runs it, and a token
-  hands you the response. =(http-client)= is built on it.
+- *=(http-client)=, the high level:* a session, and one call per request:
+  =http-get=, =http-post= and the other verbs. The high level follows
+  redirects by the rules of =(http-client)=, not the rules of libcurl. It
+  retries by a policy that you set, keeps cookies, sends forms and multipart
+  bodies, and streams in both directions.
+- *=(curl)=, the low level:* a request is data. An engine runs the request,
+  and you read the response from a token. =(http-client)= is built on
+  =(curl)=.
 
 *One engine thread runs many requests.* An engine is one thread that drives
-every transfer submitted to it at once, so making many requests at once
-takes no thread per request: a request group, or many tokens, on your one
-thread.
+every transfer submitted to it, at the same time. Many requests at the same
+time therefore need no thread per request. Use a request group, or many
+tokens, on your one thread.
 
 ** Status
 
-chez-curl's suites run on:
+The suites of chez-curl run on:
 
-- Linux on amd64, on curl's own 7.85.0 and 8.23.0, built from source, Ubuntu's
-  8.5.0 with OpenSSL and with GnuTLS, and Guix's 8.20.0;
-- macOS on arm64, with Apple's [[https://curl.se/libcurl/][libcurl]] 8.7.1.
+- Linux on amd64, with libcurl 7.85.0 and 8.23.0 built from the source of
+  the curl project, the Ubuntu libcurl 8.5.0 with OpenSSL and with GnuTLS,
+  and the Guix libcurl 8.20.0;
+- macOS on arm64, with the Apple [[https://curl.se/libcurl/][libcurl]] 8.7.1.
 
-Linux on arm64 and macOS on amd64 have not run them. Windows is not
-supported. [[file:docs/libcurl-versions.md][What varies by libcurl]] lists each behaviour in which these
-libcurls differ.
+The suites have not run on Linux on arm64 or on macOS on amd64. Windows is
+not supported. [[file:docs/libcurl-versions.md][What varies by libcurl]] lists each behaviour in which these
+libcurl versions differ.
 
-The API may change in any release before 1.0. [[file:CHANGELOG.md][CHANGELOG.md]] lists what each
-release changes.
+The API may change in any release before 1.0. [[file:CHANGELOG.md][CHANGELOG.md]] lists the
+changes in each release.
 
 ** Requirements
 
@@ -47,31 +49,31 @@ release changes.
 - libcurl 7.85.0 or later, built with TLS
 - Node.js 20 or later, for the tests
 
-Node.js runs the test server, =tests/origin.mjs=, which the tests and the
-examples call; a program using chez-curl never needs it. The tests also need
-=openssl= and GNU =timeout=.
+Node.js runs the test server, =tests/origin.mjs=. The tests and the examples
+call the test server. A program that uses chez-curl never needs Node.js. The
+tests also need =openssl= and GNU =timeout=.
 
 ** Installing
 
-Clone a release's tag, and put its =src= directory on Chez's library path.
-There is nothing to build: [[https://curl.se/libcurl/][libcurl]] is loaded when your program runs.
+Clone the tag of a release, and put its =src= directory on the library path
+of Chez. There is nothing to build: [[https://curl.se/libcurl/][libcurl]] is loaded when your program runs.
 
 #+begin_src sh
 git clone --branch v0.1.2 https://github.com/Kiyomi-Computation-Systems/chez-curl.git
 scheme --libdirs chez-curl/src --program app.sps
 #+end_src
 
-chez-curl finds the system's [[https://curl.se/libcurl/][libcurl]]; =CHEZ_CURL_LIBCURL= names another,
-by its absolute path. The [[file:docs/quickstart.md][quick start]] says more.
+chez-curl finds the system [[https://curl.se/libcurl/][libcurl]]. To load another libcurl, set
+=CHEZ_CURL_LIBCURL= to its absolute path. The [[file:docs/quickstart.md][quick start]] has more detail.
 
-** A taste
+** An example
 
-=examples/quick-start.sps= calls the test server, so start that first, from
-the repository's root, and leave it running: =node tests/origin.mjs=. It
-prints a line of addresses, a new port at each start; the example takes
-=http://= and the one after ~"http":~, not =raw='s or =h2c='s, as its base
-URL, with no trailing =/=
-([[file:docs/quickstart.md][quick start]]):
+=examples/quick-start.sps= calls the test server. Start the test server
+first, from the root of the repository, and leave it running:
+=node tests/origin.mjs=. The test server prints one line of addresses, with
+a new port at each start. The base URL of the example is =http://= followed
+by the address after ~"http":~, with no trailing =/=. Do not use the address
+of =raw= or of =h2c= ([[file:docs/quickstart.md][quick start]]):
 
 #+begin_src scheme :example examples/quick-start.sps
 (import (rnrs) (http-client))
@@ -86,7 +88,7 @@ URL, with no trailing =/=
      (display (http-response-text response)))))
 #+end_src
 
-[[file:examples/][examples/]] holds ten more, each run by =make test=.
+[[file:examples/][examples/]] contains ten more examples. =make test= runs each one.
 
 ** Documentation
 
@@ -100,14 +102,20 @@ The pages are in [[file:docs/README.md][docs/]], and on the [[https://kiyomi-com
 - [[file:docs/auth-and-proxies.md][Auth and proxies]].
 - [[file:docs/cookies.md][Cookies]].
 - [[file:docs/http-version.md][Choosing the HTTP version]].
-- [[file:docs/streams.md][Streams]], each way, at both levels.
-- [[file:docs/groups.md][Groups]]: many calls at once on one thread.
+- [[file:docs/streams.md][Streams]]: in both directions, at both levels.
+- [[file:docs/groups.md][Groups]]: many calls at the same time on one thread.
 - [[file:docs/low-level.md][The low level]]: engines, requests, tokens, mailboxes and URLs.
 - [[file:docs/errors.md][Errors]]: each condition type and reason.
-- [[file:docs/tls-and-environment.md][TLS and the environment]]: CA files, the variables read, finding libcurl.
+- [[file:docs/tls-and-environment.md][TLS and the environment]]: CA files, the environment variables that are
+  read, and how libcurl is found.
 - [[file:docs/libcurl-versions.md][What varies by libcurl]].
 - [[file:docs/hatch.md][The hatch]]: =(curl unsupported)=.
 - [[file:docs/reference.md][Reference]]: every export, its type, and what it raises.
+
+** Contributing
+
+[[file:CONTRIBUTING.md][CONTRIBUTING.md]] explains the setup, the checks that a pull request must
+pass, and the rules of the project.
 
 ** License
 

@@ -13,20 +13,20 @@
 
 (define base (cadr (command-line)))
 
-;; One engine: a thread of its own, which runs every transfer submitted.
+;; One engine: a separate thread, which runs every transfer submitted.
 (define engine (make-curl-engine))
 
-;; A request is data; curl-request-with makes another from it.
+;; A request is data. curl-request-with makes another request from it.
 (define ok (make-curl-request (string-append base "/status/200") 'timeout-ms 10000))
 (define created (curl-request-with ok 'url (string-append base "/status/201")))
 (define accepted (curl-request-with ok 'url (string-append base "/status/202")))
 
-;; A submit answers a token at once; an await waits for its response.
+;; A submit returns a token immediately. An await waits for the response.
 (display (curl-response-status (curl-token-await (curl-submit engine ok))))
 (newline)
 
-;; With a mailbox, each token goes there when its transfer ends. They end
-;; in no fixed order: sort what they answer.
+;; With a mailbox, each token goes there when its transfer ends. Transfers
+;; end in no fixed order: sort the results.
 (define mailbox (make-curl-mailbox))
 (for-each (lambda (request) (curl-submit engine request mailbox))
           (list ok created accepted))
