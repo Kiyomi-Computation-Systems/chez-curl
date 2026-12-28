@@ -93,6 +93,12 @@ on a Mac. If you cannot, say so in the pull request.
   two source files that enforce a floor must agree with that file.
   `make check-floors` fails if README.org disagrees, or if a workflow states
   a floor, and `test-verify` and `test-require-threaded` check the code.
+- **What the package ships:** `.akkuignore` keeps `site`, `tests` and
+  `vendor` out of an Akku install, and `.gitattributes` keeps `.plans/` and
+  `AGENTS.md` out of a release archive. When you change one of these files,
+  `Akku.manifest`, or a top-level directory, run `make check-akku` on a Guix
+  host. It installs the package as a user of the library would. `make test`
+  and CI do not run it.
 - **A workflow:** each `uses:` line gives a full commit SHA, with the tag in
   a comment.
 - **The Makefile:** give each new target a `## ` description and a place in

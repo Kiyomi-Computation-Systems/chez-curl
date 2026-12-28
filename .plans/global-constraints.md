@@ -1008,3 +1008,14 @@ provisional. They bind until that record is accepted or amended.
   `--verify-tag`, a draft first, titled by the tag message's subject, its notes the tag's
   CHANGELOG entry, read back byte for byte. From v0.1.2 on, a release archive leaves out
   `.plans/` and `AGENTS.md` (ADR-0042).
+
+## Akku
+
+- **`.akkuignore` lists `site`, `tests` and `vendor`,** each because `make check-akku` fails
+  without it: the install hangs on `tests`, and the other two put libraries on a consumer's
+  path (ADR-0043).
+- **`make check-akku` runs on the host,** for git, and installs in the container, whose
+  `manifest.scm` builds akku 1.2.0; `make check-guix` holds the version. `make test` and CI do not run it: run it before a release, and
+  when `.akkuignore`, `.gitattributes`, `Akku.manifest` or a top-level directory changes.
+- **Publishing to Akku is the maintainer's step:** it signs with the maintainer's key and
+  cannot be taken back.

@@ -165,7 +165,7 @@ override MEMORY_SUPPRESSION_FILE := tests/guix-glibc-locpath.supp
 
 # One physical line: check-help reads it with awk, and fails if it ends in
 # a backslash.
-.PHONY: help check-help check-guix check-guix-inside deps check-pins build dev check-dev test check-suites check-seam check-floors check-nothreads check-test-fails check-variadic test-memory check-memory-gate site-deps site check-site check-site-deps clean check-clean
+.PHONY: help check-help check-guix check-guix-inside deps check-pins build dev check-dev test check-suites check-seam check-floors check-nothreads check-test-fails check-variadic test-memory check-memory-gate site-deps site check-site check-site-deps check-akku clean check-clean
 
 .DEFAULT_GOAL := help
 
@@ -818,6 +818,19 @@ check-site: site-deps deps ## Test the site generator, then render docs/ in memo
 
 check-site-deps: ## Test scripts/fetch-akku-lock offline, against a local archive and lock of its own
 	@sh tests/fetch-akku-lock.sh
+
+# Akku installs the package from its archive, and .akkuignore keeps the docs
+# site's libraries and the test fixtures off a consumer's library path. This
+# installs the package as a consumer would, and requires that only src/'s
+# libraries and the legal notices land, and that a program calls into
+# (curl), (curl unsupported) and (http-client) through them
+# (tests/check-akku.sh, ADR-0043). It starts on the host, for git, and runs
+# akku through AKKU_ENV: the container, which has akku and needs no network
+# for it. Pass an empty AKKU_ENV to use the host's akku and Chez. `make test`
+# does not run it.
+AKKU_ENV ?= scripts/guix-env
+check-akku: ## (host) Install the package with Akku as a consumer would; fail unless src/'s libraries and its legal notices are all that land
+	@AKKU_ENV='$(AKKU_ENV)' sh tests/check-akku.sh
 
 # Removes build/, and nothing else: make deps' links (the links, never what
 # they name, since rm does not follow a link), the memory gate's logs and
