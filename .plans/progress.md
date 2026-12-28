@@ -6,6 +6,12 @@ close-out under **Close-outs**, newest first.
 
 ## Now
 
+- **0.1.3, a documentation and packaging release:** **in progress, 2026-12-28,** asked for by
+  the maintainer: the first release with `.akkuignore`, so the first one Akku can install. The
+  libraries are 0.1.2's. It carries the plain-language docs (#69, #70), the Akku preparation
+  (#71, `5ec78b2`) and SECURITY.md (#72, `b6d0085`). Still to come, each the maintainer's: the
+  signed `v0.1.3` tag on the squash, whose push deploys the site, its GitHub Release, and
+  `akku publish`.
 - **Akku is prepared for** ([ADR-0043](decisions/0043-akku-is-prepared-for.md)): asked for by
   the maintainer on 2026-12-28. `.akkuignore` lists `site`, `tests` and `vendor`, akku 1.2.0 is
   in the container, built by `manifest.scm` since the pinned Guix has 1.1.0, and `make check-akku` installs the package as a consumer would. Nothing

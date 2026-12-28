@@ -59,7 +59,7 @@ Clone the tag of a release, and put its =src= directory on the library path
 of Chez. There is nothing to build: [[https://curl.se/libcurl/][libcurl]] is loaded when your program runs.
 
 #+begin_src sh
-git clone --branch v0.1.2 https://github.com/Kiyomi-Computation-Systems/chez-curl.git
+git clone --branch v0.1.3 https://github.com/Kiyomi-Computation-Systems/chez-curl.git
 scheme --libdirs chez-curl/src --program app.sps
 #+end_src
 
