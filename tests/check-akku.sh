@@ -79,3 +79,9 @@ find "$work/pkg/vendor" -name .git -exec rm -rf {} +
 # shellcheck disable=SC2086
 $AKKU_ENV env ${AKKU_INSTALL_LIMIT:+AKKU_INSTALL_LIMIT="$AKKU_INSTALL_LIMIT"} \
   sh tests/check-akku-install.sh "$work"
+
+# The second half's exit status is not proof that it ran: scripts/guix-env
+# under GUIX_ENV_DRY_RUN=1 prints its command and exits 0. Its last act is
+# to write this file, in the work directory this run made.
+[ "$(cat "$work/passed" 2>/dev/null)" = "check-akku-install: passed" ] ||
+  fail "tests/check-akku-install.sh did not run to its end: no $work/passed (is GUIX_ENV_DRY_RUN set, or AKKU_ENV a command that runs nothing?)"

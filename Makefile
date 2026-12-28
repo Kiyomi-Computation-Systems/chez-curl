@@ -207,10 +207,12 @@ check-help: ## Fail unless `make help` lists exactly the .PHONY targets
 	done; \
 	exit $$status
 
+# The container line clears GUIX_ENV_DRY_RUN: under it scripts/guix-env only
+# prints its command and exits 0, and the check would pass with no container.
 check-guix: ## Test scripts/guix-env on the host, then the toolchain inside the container
 	@scripts/require-tools "$(GOAL)" guix
 	@sh tests/guix-env-launcher.sh
-	@scripts/guix-env make check-guix-inside
+	@env -u GUIX_ENV_DRY_RUN scripts/guix-env make check-guix-inside
 
 check-guix-inside: ## (inside the container) Assert the pinned toolchain, isolation and loopback-only network
 	@CHEZ='$(CHEZ)' CC='$(CC)' sh scripts/guix-env-selftest

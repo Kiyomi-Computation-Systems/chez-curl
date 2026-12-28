@@ -10,7 +10,7 @@
 #
 # GUIX_ENV_DRY_RUN=1 prints `cd <dir>` and the guix command, one argument
 # per line, instead of running it: tests/guix-env-launcher.sh asserts on
-# that.
+# that. Only 1 is a dry run: any other value, 0 among them, runs guix.
 set -eu
 
 die() { printf 'guix-env: %s\n' "$*" >&2; exit 2; }
@@ -32,7 +32,7 @@ set -- time-machine -C channels.scm -- shell -m manifest.scm \
   --container '--preserve=^(TERM|COLORTERM|LANG)$' \
   -- sh scripts/guix-env-enter "$@"
 
-if [ -n "${GUIX_ENV_DRY_RUN:-}" ]; then
+if [ "${GUIX_ENV_DRY_RUN:-}" = 1 ]; then
   printf 'cd %s\n' "$PWD"
   printf '%s\n' guix "$@"
   exit 0

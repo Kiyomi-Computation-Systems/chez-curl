@@ -202,4 +202,6 @@ out=$(env -u CHEZSCHEMELIBDIRS -u CHEZSCHEMELIBEXTS -u R6RS_PATH -u R7RS_PATH \
 [ "$out" = '(8080 #t #t)' ] ||
   fail "consumer.sps printed '$out', not '(8080 #t #t)'"
 
+# What tests/check-akku.sh reads as proof that this half ran to its end.
+echo "check-akku-install: passed" > "$work/passed"
 echo "check-akku: ok: no records in the archive, src/'s $(wc -l < sources.txt | tr -d ' ') libraries and its legal notices installed and nothing else, and a consumer called (curl), (curl unsupported) and (http-client)"
