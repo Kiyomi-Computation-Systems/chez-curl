@@ -45,8 +45,8 @@
                                   'method 'put 'body 'stream 'body-length size
                                   'timeout-ms 10000)))
 
-;; Each put waits while the token's buffer is full; the end says the body
-;; is whole.
+;; Each put waits while the buffer of the token is full. The end marks the
+;; body as complete.
 (let loop ((at 0))
   (when (< at size)
     (let ((count (min 65536 (- size at))))
