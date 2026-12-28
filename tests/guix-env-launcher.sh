@@ -352,5 +352,14 @@ reset_stubs
 print_timeout
 check "T9c neither: the bare name timeout" printed timeout
 
+# T10: only GUIX_ENV_DRY_RUN=1 is a dry run. Any other value, 0 among them,
+# runs guix: here a stub first on PATH, which records that it ran. Were 0
+# a dry run, `make check-guix` would pass without entering any container.
+reset_stubs guix
+run GUIX_ENV_DRY_RUN=0 PATH="$stubs:$PATH" "$launcher" make help
+check "T10 GUIX_ENV_DRY_RUN=0: exit 0" [ "$status" -eq 0 ]
+check "T10 GUIX_ENV_DRY_RUN=0: runs guix" grep -Fxq guix "$started"
+check "T10 GUIX_ENV_DRY_RUN=0: prints no dry run" [ ! -s "$tmp/out" ]
+
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

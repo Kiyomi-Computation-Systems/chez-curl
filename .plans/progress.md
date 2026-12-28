@@ -6,6 +6,14 @@ close-out under **Close-outs**, newest first.
 
 ## Now
 
+- **Akku is prepared for** ([ADR-0043](decisions/0043-akku-is-prepared-for.md)): asked for by
+  the maintainer on 2026-12-28. `.akkuignore` lists `site`, `tests` and `vendor`, akku 1.2.0 is
+  in the container, built by `manifest.scm` since the pinned Guix has 1.1.0, and `make check-akku` installs the package as a consumer would. Nothing
+  is published: `akku publish` is the maintainer's step, still to come.
+- **The docs are in plain language:** PRs #69 (`437f89d`) and #70 (`784f2f1`), merged on
+  2026-12-28, reworded README.org and every page of `docs/` for readers who are not native
+  English speakers, and added CONTRIBUTING.md, whose "Writing the docs" holds the rules. The
+  live site shows them from the next `v*` tag.
 - **A docs site, Releases and archives** ([ADR-0042](decisions/0042-a-docs-site-and-github-releases.md)):
   **decided by the maintainer, 2026-11-14,** each the recommended option, from a reading of
   circuit's site and releases, the newest in the family. `docs/` is rendered by circuit's

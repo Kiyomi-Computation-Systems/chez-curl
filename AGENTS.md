@@ -57,6 +57,11 @@
   anchors. The site's suites, `tests/site-*.sps`, run on apt's Chez in CI,
   below the floor, so they import nothing under `src/` and exit through
   `(site-testing)`.
+* `make check-akku`, run on the host, installs the package with Akku as a
+  consumer would: the host archives the tree with git, and the container's
+  akku installs it from that directory. Run it before a release, and when
+  `.akkuignore`, `.gitattributes`, `Akku.manifest` or a top-level directory
+  changes: `make test` and CI do not (ADR-0043).
 * Documentation should be very concise, focused, to the point, ELI5 style.
 * Every export of `(curl)`, `(curl unsupported)` and `(http-client)` needs an
   entry in `docs/reference.md` (`tests/test-reference.sps`). A Scheme block in

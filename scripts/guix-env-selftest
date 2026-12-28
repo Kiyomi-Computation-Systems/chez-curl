@@ -36,7 +36,7 @@ done
 # path: a host or guix-home copy that is a different store item is not the
 # pinned one.
 for mode in -lc -lic; do
-  for tool in scheme curl node openssl gcc valgrind make tar xz; do
+  for tool in scheme curl node openssl gcc valgrind make tar xz akku; do
     p=$(bash "$mode" "command -v $tool" 2>/dev/null | tail -n 1)
     want=$(readlink -f "$GUIX_ENVIRONMENT/bin/$tool")
     got=
@@ -48,6 +48,15 @@ for mode in -lc -lic; do
     fi
   done
 done
+
+# Assertion 2b: akku is 1.2.0, the version manifest.scm builds: the pinned
+# Guix's own akku is 1.1.0 (ADR-0043). Its warnings go to stderr.
+akku_version=$(akku version 2>/dev/null) || akku_version=
+if [ "$akku_version" = "1.2.0" ]; then
+  ok "akku-version ($akku_version)"
+else
+  bad "akku-version: akku version printed '${akku_version:-nothing}', expected 1.2.0"
+fi
 
 # Assertion 3: the Makefile's $(CHEZ) is the profile's Chez binary itself.
 # A wrapper script that execs Chez satisfies the suites while hiding Chez
