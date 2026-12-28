@@ -6,11 +6,27 @@ All notable changes to chez-curl are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-28
+
+A documentation and packaging release: the libraries are 0.1.2's, unchanged.
+
 ### Added
 
+- **Akku packaging.** An `.akkuignore` keeps the docs site's generator, the
+  tests and the vendored submodules out of an Akku install, which takes the
+  libraries and `LICENSE` alone. `make check-akku` installs the package as a
+  consumer would, and runs a program against the installed libraries.
+- **A contributing guide.** [CONTRIBUTING.md](CONTRIBUTING.md) explains how to
+  build, test and send a change, and holds the rules the docs are written to.
 - **A security policy.** [SECURITY.md](SECURITY.md) explains how to report a
   suspected vulnerability privately, through GitHub, and what is not a
   vulnerability.
+
+### Changed
+
+- **The docs are in plain language.** README.org, every page of `docs/` and
+  the examples' comments are reworded for readers who are not native English
+  speakers, and for machine translation. No page says anything new.
 
 ## [0.1.2] - 2026-11-14
 
@@ -260,7 +276,8 @@ or later.
     user and password, and does not refuse a stalling TLS-inside-TLS proxy a
     variable names.
 
-[Unreleased]: https://github.com/Kiyomi-Computation-Systems/chez-curl/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/Kiyomi-Computation-Systems/chez-curl/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/Kiyomi-Computation-Systems/chez-curl/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/Kiyomi-Computation-Systems/chez-curl/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/Kiyomi-Computation-Systems/chez-curl/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Kiyomi-Computation-Systems/chez-curl/releases/tag/v0.1.0
