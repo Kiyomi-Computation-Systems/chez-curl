@@ -29,7 +29,7 @@
 
 (call-with-http-session 'timeout-ms 10000
   (lambda (session)
-    ;; params are encoded and appended to the URL's query.
+    ;; params are encoded and appended to the query of the URL.
     (let ((echo (lines (http-response-text
                         (http-get session (string-append base "/echo")
                                   'params '(("q" . "chez scheme") ("page" . "2")))))))
