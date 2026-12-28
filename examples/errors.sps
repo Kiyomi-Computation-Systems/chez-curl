@@ -21,19 +21,20 @@
 
 (call-with-http-session 'timeout-ms 10000
   (lambda (session)
-    ;; A 404 is an answer, not an error.
+    ;; A 404 is a response, not an error.
     (show (http-response-status (http-get session (url "/status/404"))))
-    ;; The call's timeout-ms passed: &http-timeout, with (curl)'s &curl-timeout.
+    ;; The timeout-ms of the call passed: &http-timeout, with &curl-timeout
+    ;; from (curl).
     (show (guard (e ((http-timeout? e)
                      (list 'timeout (http-timeout-timeout-ms e) (curl-timeout? e))))
             (http-get session (url "/pattern/10?delay=2000") 'timeout-ms 200)))
-    ;; A body past body-limit: &curl-too-large. This one's Content-Length
-    ;; says so before any byte comes, so libcurl refuses it, perform-failed.
+    ;; A body past body-limit: &curl-too-large. Here the Content-Length shows
+    ;; that before any byte arrives, so libcurl refuses it: perform-failed.
     (show (guard (e ((curl-too-large? e)
                      (list 'too-large (curl-transfer-error-reason e))))
             (http-get session (url "/pattern/100000") 'body-limit 1000)))
     ;; A request refused before anything is sent: &curl-request-error,
-    ;; naming the field and the reason, never a secret.
+    ;; which reports the field and the reason, never a secret.
     (show (guard (e ((curl-request-error? e)
                      (list (curl-request-error-field e) (curl-request-error-reason e))))
             (curl-request-check
