@@ -183,3 +183,8 @@ Each lasting decision has a numbered record in `.plans/decisions/`.
 [AGENTS.md](AGENTS.md) contains the rules in full, and the lessons behind
 them. A rule that a check enforces applies to every change. These files are
 in the repository, not in a release archive.
+
+## Security
+
+Do not open a public issue for a suspected vulnerability.
+[SECURITY.md](SECURITY.md) explains how to report it privately.

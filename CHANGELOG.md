@@ -6,6 +6,12 @@ All notable changes to chez-curl are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **A security policy.** [SECURITY.md](SECURITY.md) explains how to report a
+  suspected vulnerability privately, through GitHub, and what is not a
+  vulnerability.
+
 ## [0.1.2] - 2026-11-14
 
 A documentation release: the libraries are 0.1.1's, unchanged. The docs are a

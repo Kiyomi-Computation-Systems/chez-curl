@@ -117,6 +117,11 @@ The pages are in [[file:docs/README.md][docs/]], and on the [[https://kiyomi-com
 [[file:CONTRIBUTING.md][CONTRIBUTING.md]] explains the setup, the checks that a pull request must
 pass, and the rules of the project.
 
+** Security
+
+If you think that you have found a vulnerability, report it privately, as
+[[file:SECURITY.md][SECURITY.md]] describes. Do not open a public issue.
+
 ** License
 
 © [[https://kiyomicomputation.systems/][Kiyomi Computation Systems LLC]]. Licensed under BSD 3-Clause — see
