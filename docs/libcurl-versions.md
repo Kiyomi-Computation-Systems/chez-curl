@@ -306,6 +306,16 @@ Observed, and no test checks it by version:
 - A request URL longer than about 131,000 characters waited until its
   timeout on 8.5.0. 7.85.0, 8.20.0 and 8.23.0 sent URLs of about a million
   characters.
+- `curl-response-effective-url` is the effective URL that libcurl reports.
+  For a request URL that contains a user and a password, such as
+  `http://alice:secret@host/`, 8.20.0 returned the URL with the user and the
+  password. The curl tool of each upstream release showed where this
+  changes: 7.85.0, 8.5.0, 8.20.0 and 8.22.0 printed the user and the
+  password, and 8.23.0 and 8.24.0 printed the URL without them. Apple's
+  8.7.1 was not measured. A libcurl that a distribution has patched can
+  differ from the upstream release with the same version. `http-response-url`
+  does not depend on the libcurl version: chez-curl builds that URL, and it
+  keeps the user and the password of the request URL.
 
 ## URLs
 

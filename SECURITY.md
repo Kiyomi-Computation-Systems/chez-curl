@@ -44,8 +44,10 @@ include real passwords, tokens or cookies.
 
 - **A flaw in libcurl itself.** Report it to the
   [curl project](https://curl.se/dev/secprocess.html), and update the
-  libcurl that your program loads. A report about how chez-curl uses libcurl
-  is welcome here.
+  libcurl that your program loads. chez-curl does not include a libcurl: it
+  loads the libcurl of your system. The curl project lists the
+  [vulnerabilities fixed in each libcurl version](https://curl.se/docs/vulnerabilities.html).
+  A report about how chez-curl uses libcurl is welcome here.
 - **An option set through `(curl unsupported)`.** The hatch is unsupported:
   a hatch option is set last and can change behaviour that chez-curl tested
   without it. See [The hatch](docs/hatch.md).

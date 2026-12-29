@@ -444,7 +444,10 @@ The accessors return the parts of the response of a transfer: its status,
 its HTTP version, its URL, its headers in the order of libcurl, and its
 body, which is `#f` for a response that streamed. The timings are
 `name-lookup`, `connect`, `tls-handshake`, `first-byte` and `total`, each in
-microseconds from the start, with 0 for a phase that was skipped.
+microseconds from the start, with 0 for a phase that was skipped. The URL
+is the effective URL that libcurl reports. Before libcurl 8.23.0, the
+effective URL contains the user and the password of the request URL; see
+[What varies by libcurl](libcurl-versions.md#responses-and-requests).
 Raises an assertion violation for any value that is not a response;
 `curl-response?` raises nothing. See [The low level](low-level.md).
 
