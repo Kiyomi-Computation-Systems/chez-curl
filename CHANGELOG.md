@@ -6,6 +6,14 @@ All notable changes to chez-curl are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **The docs name a libcurl difference.** `curl-response-effective-url`
+  returns the user and the password of a request URL before libcurl 8.23.0,
+  and returns the URL without them from 8.23.0. "What varies by libcurl" and
+  the reference describe it. SECURITY.md points to curl's list of fixed
+  vulnerabilities by version.
+
 ## [0.1.3] - 2026-12-28
 
 A documentation and packaging release: the libraries are 0.1.2's, unchanged.
