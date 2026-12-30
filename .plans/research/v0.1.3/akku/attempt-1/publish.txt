@@ -1,0 +1,51 @@
+[[32minfo[0m] Writing chez-curl_0.1.3.akku ...
+[32m#!r6rs
+;; Submit-To: https://akkuscm.org/packages/
+(package
+  (name "chez-curl")
+  (versions
+    ((version "0.1.3")
+     (synopsis
+       "An HTTP client for Chez Scheme, built on libcurl")
+     (authors "Kiyomi Computation Systems LLC")
+     (homepage
+       "https://github.com/Kiyomi-Computation-Systems/chez-curl")
+     (license "BSD-3-Clause")
+     (lock (location
+             (git "https://github.com/Kiyomi-Computation-Systems/chez-curl.git"))
+           (tag "v0.1.3")
+           (revision
+             "bc00761b7ad2cefa100011fe391db96e9c6f5e1f"))
+     (depends)
+     (depends/dev
+       ("chez-srfi" "^0.0.0-akku.181.7879b52")
+       ("chez-cmark-gfm" "^2.0.0"))
+     (conflicts))))
+[0m
+Submit the files shown above? (y/N) [[32minfo[0m] Signing chez-curl_0.1.3.akku ...
+gpg: Signature made Mon 28 Dec 2026 06:57:56 PM EST
+gpg:                using EDDSA key CC2923E50902E936049B696B9EBA259B8EAC5130
+gpg: Good signature from "Kiyomi Computation Systems LLC (software releases) <releases@kiyomicomputation.systems>" [ultimate]
+[[32minfo[0m] Attaching public key:
+pub   ed25519 2026-08-22 [SC] [expires: 2031-08-21]
+      CC2923E50902E936049B696B9EBA259B8EAC5130
+uid                      Kiyomi Computation Systems LLC (software releases) <releases@kiyomicomputation.systems>
+
+[[32minfo[0m] Submitting to https://akkuscm.org/ ...
+curl: (28) Connection timed out after 300624 milliseconds
+Backtrace:
+           4 (primitive-load "/gnu/store/5jndawakml9qwi66m9ya7zh075m…")
+In ice-9/boot-9.scm:
+   260:13  3 (for-each #<procedure 78e458345cf0 at lib/publish.scm:…> …)
+In lib/publish.scm:
+    181:7  2 (_ _)
+In ice-9/boot-9.scm:
+   260:13  1 (for-each #<procedure 78e458346d80 at lib/publish.scm:…> …)
+In lib/publish.scm:
+   185:12  0 (_ "chez-curl_0.1.3.akku")
+
+lib/publish.scm:185:12: ERROR:
+  1. &external-error
+  2. &origin: run
+  3. &message: "Shell command returned error"
+  4. &irritants: ("curl -sS $AKKU_OPT --upload-file \"$AKKU_FN\" \"$AKKU_URL\"" 28 #f)

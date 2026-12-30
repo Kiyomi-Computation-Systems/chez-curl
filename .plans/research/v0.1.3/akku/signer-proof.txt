@@ -1,0 +1,12 @@
+## through the wrapper
+sign exit 0
+[GNUPG:] VALIDSIG CC2923E50902E936049B696B9EBA259B8EAC5130 2026-12-28 1798501424 0 4 0 22 8 00 CC2923E50902E936049B696B9EBA259B8EAC5130
+## control, no wrapper
+gpg: signing failed: No pinentry
+gpg: signing failed: No pinentry
+sign exit 0
+ls: cannot access '$S/rel013-out/scratch.txt.sig': No such file or directory
+## key akku would attach
+pub 9EBA259B8EAC5130 
+fpr  CC2923E50902E936049B696B9EBA259B8EAC5130
+uid  Kiyomi Computation Systems LLC (software releases) <releases@kiyomicomputation.systems>

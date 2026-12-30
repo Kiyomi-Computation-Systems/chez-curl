@@ -1,0 +1,35 @@
+[[32minfo[0m] Writing chez-curl_0.1.3.akku ...
+[32m#!r6rs
+;; Submit-To: https://akkuscm.org/packages/
+(package
+  (name "chez-curl")
+  (versions
+    ((version "0.1.3")
+     (synopsis
+       "An HTTP client for Chez Scheme, built on libcurl")
+     (authors "Kiyomi Computation Systems LLC")
+     (homepage
+       "https://github.com/Kiyomi-Computation-Systems/chez-curl")
+     (license "BSD-3-Clause")
+     (lock (location
+             (git "https://github.com/Kiyomi-Computation-Systems/chez-curl.git"))
+           (tag "v0.1.3")
+           (revision
+             "bc00761b7ad2cefa100011fe391db96e9c6f5e1f"))
+     (depends)
+     (depends/dev
+       ("chez-srfi" "^0.0.0-akku.181.7879b52")
+       ("chez-cmark-gfm" "^2.0.0"))
+     (conflicts))))
+[0m
+Submit the files shown above? (y/N) Backtrace:
+           1 (primitive-load "/gnu/store/5jndawakml9qwi66m9ya7zh075m…")
+In lib/publish.scm:
+    170:8  0 (submit (#<package name: "chez-curl" version*: (#<ver…>) …)
+
+lib/publish.scm:170:8: In procedure submit:
+ERROR:
+  1. &external-error
+  2. &origin: submit
+  3. &message: "User did not answer yes."
+  4. &irritants: ()

@@ -6,16 +6,15 @@ close-out under **Close-outs**, newest first.
 
 ## Now
 
-- **0.1.3, a documentation and packaging release:** **in progress, 2026-12-28,** asked for by
-  the maintainer: the first release with `.akkuignore`, so the first one Akku can install. The
-  libraries are 0.1.2's. It carries the plain-language docs (#69, #70), the Akku preparation
-  (#71, `5ec78b2`) and SECURITY.md (#72, `b6d0085`). Still to come, each the maintainer's: the
-  signed `v0.1.3` tag on the squash, whose push deploys the site, its GitHub Release, and
-  `akku publish`.
+- **0.1.3, a documentation and packaging release:** **done on 2026-12-28,** merged as PR #73
+  (`bc00761`) and tagged `v0.1.3` on it, signed and annotated. The tag's push deployed the
+  site, and its GitHub Release is the latest. The libraries are 0.1.2's. **It is submitted to
+  Akku,** queued at akkuscm.org at 20:19 EST, and not yet listed. Still to come, once it is
+  listed: an install from the index, then the docs' Akku lines. Its close-out is below.
 - **Akku is prepared for** ([ADR-0043](decisions/0043-akku-is-prepared-for.md)): asked for by
   the maintainer on 2026-12-28. `.akkuignore` lists `site`, `tests` and `vendor`, akku 1.2.0 is
-  in the container, built by `manifest.scm` since the pinned Guix has 1.1.0, and `make check-akku` installs the package as a consumer would. Nothing
-  is published: `akku publish` is the maintainer's step, still to come.
+  in the container, built by `manifest.scm` since the pinned Guix has 1.1.0, and `make check-akku` installs the package as a consumer would. 0.1.3
+  is the first release published with it.
 - **The docs are in plain language:** PRs #69 (`437f89d`) and #70 (`784f2f1`), merged on
   2026-12-28, reworded README.org and every page of `docs/` for readers who are not native
   English speakers, and added CONTRIBUTING.md, whose "Writing the docs" holds the rules. The
@@ -306,6 +305,74 @@ close-out under **Close-outs**, newest first.
   runs, raises `cyclic dependency`. An engine loads first (ADR-0002, amended 2026-10-24).
 
 ## Close-outs
+
+### 2026-12-28 — 0.1.3 (PR #73, `bc00761`), tagged `v0.1.3`, released and submitted to Akku
+
+- **Asked by the maintainer, 2026-12-28,** step by step: the docs sweep, "lets prep for Akku",
+  a SECURITY.md, a critical read of the open issues, then the release PR, "sign the tag and
+  push it", "create GH release" and "publish to akku".
+- **What 0.1.3 carries,** none of it under `src/`:
+  - the plain-language docs: PR #69 (`437f89d`), README.org, the 15 guide pages, the examples'
+    comments and a new CONTRIBUTING.md; and PR #70 (`784f2f1`), `docs/reference.md`, its 76
+    signature blocks unchanged. An Opus reviewer compared old and new text before each PR;
+  - the Akku preparation, PR #71 (`5ec78b2`, ADR-0043), which also fixed issue #62:
+    `scripts/guix-env` takes `GUIX_ENV_DRY_RUN` only when it is `1`, and `check-akku` requires
+    a marker the install writes last;
+  - SECURITY.md, PR #72 (`b6d0085`), with private vulnerability reporting, secret scanning and
+    push protection turned on in the repository's settings.
+- **Built in #73:** CHANGELOG.md's `[0.1.3]`, dated 2026-12-28, with its link references;
+  `Akku.manifest` at 0.1.3; the clone lines of README.org and the quick start at `v0.1.3`.
+- **Checked:** in the container, `make test` passed 47 of 47, and `check-site`, `check-help`
+  and `check-floors` passed. `make check-akku` passed on the branch and again on `bc00761`.
+  The Mac was not run: no code changed since 0.1.2.
+- **CI:** #73 passed 10 of 10
+  ([52406393805](https://github.com/Kiyomi-Computation-Systems/chez-curl/actions/runs/52406393805)).
+- **The release, in order:**
+  - the squash `bc00761` (pinned to `75082cc`), with no diff from the branch;
+  - the tag `v0.1.3`, tag object `db94c17`, annotated and signed with the release key, a good
+    signature by `git tag -v`, pushed alone, while `main`'s push run was still going;
+  - the tag's Pages run passed
+    ([52409910433](https://github.com/Kiyomi-Computation-Systems/chez-curl/actions/runs/52409910433)),
+    and the live quick start clones `--branch v0.1.3`;
+  - the tag's CI run passed 10 of 10
+    ([52409910480](https://github.com/Kiyomi-Computation-Systems/chez-curl/actions/runs/52409910480));
+  - `main`'s push run
+    ([52409441672](https://github.com/Kiyomi-Computation-Systems/chez-curl/actions/runs/52409441672))
+    failed `memory-1` once on the carried bound, `test-engine`'s second stop "at once", which
+    took 52 ms, and passed on a rerun of that job.
+- **The GitHub Release** (release 501625449): from the tag with `--verify-tag`, a draft
+  first, its notes `[0.1.3]`, 945 bytes, read back equal, then published as the latest. Its
+  two links, to CONTRIBUTING.md and SECURITY.md, name `blob/v0.1.3/`.
+- **The Akku publish** ([research/v0.1.3/](research/v0.1.3/README.md)), by chez-sqlite3's
+  steps, with the container's akku 1.2.0 run on the host:
+  - a fresh clone of the public URL at `v0.1.3` is `bc00761`, the tag's signature the release
+    key's;
+  - the host's default secret key is another key, so a `gpg` wrapper named the release key,
+    proved by a signature through it and a failed one without it;
+  - a dry run wrote the record: the `https` URL, `(tag "v0.1.3")` and the revision `bc00761`;
+  - the publish script answers `y` only for that record, and was watched both ways;
+  - the first publish signed and then timed out, akkuscm.org unreachable; the second, at
+    20:19 EST, was queued. The record is byte-equal to the dry run's.
+  - **Not listed yet:** the package's page answered 404 and the index held no entry.
+- **Issue #60, measured** ([its comment](https://github.com/Kiyomi-Computation-Systems/chez-curl/issues/60#issuecomment-8167010537),
+  `research/v0.1.3/issue-60/`): the gate does pass a child that leaks, but with Valgrind
+  following children through the 18 suites that spawn them, 395 of 401 Chez processes were
+  clean, three leaked by design, one was the probe's own artefact, and two `origin-child`
+  runs wrote no summary. It stays open, and did not hold the release.
+- **Learned:**
+  - `check-akku` first trusted an exit status from a launcher that can exit 0 without running
+    anything, the hole issue #62 described. A check that runs through `scripts/guix-env` needs
+    a positive sign from inside the container.
+  - The sibling's `.akkuignore` lacked `vendor`: only a check that copies the submodules in
+    shows the 1,244 files a recursive clone would install.
+  - #72's CI ran on the `main` before #71, and the two met first on `main`'s push run, which
+    passed.
+  - CHANGELOG.md's `[Unreleased]` held one entry at release time, where three PRs had
+    user-visible changes. An entry belongs in the PR that makes the change.
+- **Carried:** issues #60, #61, #63 and #64; the install from Akku's index and the docs' Akku
+  lines, once the package is listed; `make check-akku AKKU_ENV=` on the Mac, unrun.
+- **Agents:** one Opus reviewer for #70's text, 161,588 tokens in 87 s, which found six
+  changes of meaning, all fixed. #69's reviewer's figures are not recorded here.
 
 ### 2026-11-14 — 0.1.2, the docs site (PR #67, `15197e8`), tagged `v0.1.2`, deployed and released
 
